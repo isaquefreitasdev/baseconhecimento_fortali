@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Manual do Trade - Fortali</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f9fc;
+      color: #222;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #a10d28;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    main {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .searchbox {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .searchbox input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .searchbox button {
+      background: #0d47a1;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .searchbox button:hover {
+      background: #1565c0;
+    }
+    #resultados p {
+      margin: 10px 0;
+      padding: 10px;
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    #resultados a {
+      text-decoration: none;
+      color: #0d47a1;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 10px;
+      width: 80%;
+      height: 80%;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .modal-header button {
+      background: #d32f2f;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .modal iframe {
+      flex: 1;
+      border: none;
+      margin-top: 10px;
+    }
+    .download-link {
+      margin-top: 10px;
+      text-align: right;
+    }
+    .download-link a {
+      text-decoration: none;
+      background: #0d47a1;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Manual do Trade - Fortali</h1>
+    <p>"Não sei fazer!", "Fulano que faz isso", "Ninguém me ensinou".</p>
+  </header>
+
+  <main>
+    <div class="searchbox">
+      <input id="search" type="text" placeholder="Digite o processo..." />
+      <button onclick="buscar()">Buscar</button>
+    </div>
+
+    <div id="resultados"></div>
+  </main>
+
+  <!-- Modal -->
+  <div id="pdfModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="pdfTitle"></h2>
+        <button onclick="fecharModal()">X</button>
+      </div>
+      <iframe id="pdfViewer"></iframe>
+      <div class="download-link">
+        <a id="pdfDownload" href="#" download>Baixar PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Lista de processos e PDFs correspondentes
+    const documentos = [
+      { processo: "Negociação de Preços Distribuidora", arquivo: "pdfs/negociacaodeprecos_357.pdf" },
+      { processo: "Liberação de Pedidos", arquivo: "pdfs/emissao-etiqueta.pdf" },
+      { processo: "Restrição de Praça", arquivo: "pdfs/devolucao.pdf" },
+      { processo: "Cadastro de RCA", arquivo: "pdfs/sac.pdf" },
+      { processo: "Mudança de Limite RCA", arquivo: "pdfs/relatorios-financeiros.pdf" }
+    ];
+
+    // Renderiza lista de documentos
+    function listarTodos(docs) {
+      const div = document.getElementById("resultados");
+      div.innerHTML = "";
+      docs.forEach(r => {
+        div.innerHTML += `<p><a onclick="abrirModal('${r.processo}','${r.arquivo}')">${r.processo}</a></p>`;
+      });
+    }
+
+    // Busca documentos
+    function buscar() {
+      const termo = document.getElementById("search").value.toLowerCase();
+      const resultados = documentos.filter(d => d.processo.toLowerCase().includes(termo));
+      listarTodos(resultados);
+      if (resultados.length === 0) {
+        document.getElementById("resultados").innerHTML = "<p>Nenhum processo encontrado.</p>";
+      }
+    }
+
+    // Modal
+    function abrirModal(titulo, arquivo) {
+      document.getElementById("pdfTitle").textContent = titulo;
+      document.getElementById("pdfViewer").src = arquivo;
+      document.getElementById("pdfDownload").href = arquivo;
+      document.getElementById("pdfModal").style.display = "flex";
+    }
+    function fecharModal() {
+      document.getElementById("pdfModal").style.display = "none";
+      document.getElementById("pdfViewer").src = "";
+    }
+
+    // Exibe todos ao carregar
+    window.onload = () => listarTodos(documentos);
+  </script>
+</body>
+</html>
